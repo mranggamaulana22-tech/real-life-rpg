@@ -11,6 +11,7 @@ const MENU = [
   ["/inventory", "Inventory"],
   ["/uang", "Uang"],
   ["/rapor", "Rapor"],
+  ["/arsip", "Arsip"],
 ] as const;
 
 type Skill = { id: string; parent_id: string | null };
