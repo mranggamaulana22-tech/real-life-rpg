@@ -87,7 +87,7 @@ async function Daftar() {
 export default function JourneyPage() {
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="underline">← Dashboard</Link>
+      <Link href="/" className="underline">← Balik ke kamar</Link>
       <h1 className="my-4 text-xl font-bold">Journey</h1>
       <Suspense fallback={<p>Memuat...</p>}>
         <Daftar />

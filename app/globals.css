@@ -1,26 +1,213 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a1020;
+  --foreground: #e8eefc;
+  --panel: #121b33;
+  --biru: #4cc9f0;
+  --emas: #ffc94d;
+  --tepi: #2b3b66;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-panel: var(--panel);
+  --color-biru: var(--biru);
+  --color-emas: var(--emas);
+  --color-tepi: var(--tepi);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* Sengaja di luar @layer supaya menimpa utility bawaan di semua halaman. */
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+h1,
+h2 {
+  letter-spacing: 0.04em;
+}
+
+.border {
+  border-color: var(--tepi);
+}
+
+section.border,
+details.border {
+  background: linear-gradient(160deg, #17223f, var(--panel));
+  border-radius: 14px;
+}
+
+button {
+  background: var(--panel);
+  border: 1px solid var(--biru);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:disabled {
+  border-color: var(--tepi);
+  cursor: default;
+}
+
+input:not([type="checkbox"]),
+textarea,
+select {
+  background: #070c18;
+  border-color: var(--tepi);
+  border-radius: 8px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--emas);
+  outline-offset: 2px;
+}
+
+/* ---------- Kamar ---------- */
+.kamar {
+  transition: transform 0.38s ease-in, opacity 0.38s ease-in;
+}
+
+.vinyet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgb(10 16 32 / 0.7), transparent 18%, transparent 82%, rgb(10 16 32 / 0.7)),
+    linear-gradient(to bottom, var(--background), transparent 14%, transparent 86%, var(--background));
+}
+
+.cahaya-lampu,
+.cahaya-layar {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+
+.cahaya-lampu {
+  left: 24.5%;
+  top: 36%;
+  width: 15%;
+  height: 24%;
+  background: radial-gradient(closest-side, rgb(255 201 77 / 0.45), transparent);
+  animation: denyut 4s ease-in-out infinite;
+}
+
+.cahaya-layar {
+  left: 34%;
+  top: 32%;
+  width: 17%;
+  height: 28%;
+  background: radial-gradient(closest-side, rgb(76 201 240 / 0.22), transparent);
+  animation: kedip 3.3s steps(6) infinite;
+}
+
+.label-benda {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+  filter: drop-shadow(0 0 6px rgb(76 201 240 / 0.6));
+  animation: melayang 3.2s ease-in-out infinite;
+}
+
+/* Ujung bawah yang menunjuk ke bendanya. */
+.label-benda::after {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 7px;
+  margin: 0 auto;
+  background: var(--biru);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.label-benda .bingkai,
+.label-benda .isi {
+  display: flex;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+}
+
+.label-benda .bingkai {
+  padding: 2px;
+  background: var(--biru);
+}
+
+.label-benda .isi {
+  align-items: center;
+  gap: 6px;
+  padding: 5px 16px;
+  background: #0d1730;
+}
+
+.label-benda svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--biru);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.label-benda b {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.label-benda small {
+  display: block;
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+.label-benda.penting {
+  filter: drop-shadow(0 0 7px rgb(255 201 77 / 0.8));
+}
+
+.label-benda.penting::after,
+.label-benda.penting .bingkai {
+  background: var(--emas);
+}
+
+.label-benda .seru {
+  position: absolute;
+  top: -9px;
+  right: -4px;
+  width: 18px;
+  border-radius: 50%;
+  background: var(--emas);
+  color: #0d1730;
+  font-weight: 800;
+  text-align: center;
+}
+
+@keyframes melayang {
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes denyut {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes kedip {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label-benda,
+  .cahaya-lampu,
+  .cahaya-layar {
+    animation: none;
+  }
 }

@@ -44,7 +44,7 @@ async function Daftar() {
 export default function ArsipPage() {
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="underline">← Dashboard</Link>
+      <Link href="/" className="underline">← Balik ke kamar</Link>
       <h1 className="my-4 text-xl font-bold">Arsip</h1>
       <p className="mb-4 text-sm">
         Subskill ikut muncul lagi begitu induknya dikembalikan.

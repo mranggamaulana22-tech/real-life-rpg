@@ -2,19 +2,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { TIER, type Tier } from "@/lib/tier";
+import Kamar, { type Benda } from "./Kamar";
 import { logout } from "./login/actions";
 
-const MENU = [
-  ["/skills", "Skill Tree"],
-  ["/journey", "Journey"],
-  ["/projects", "Projects"],
-  ["/inventory", "Inventory"],
-  ["/uang", "Uang"],
-  ["/rapor", "Rapor"],
-  ["/arsip", "Arsip"],
-] as const;
-
-type Skill = { id: string; parent_id: string | null };
+type Skill = { id: string; parent_id: string | null; name: string };
 
 function rupiah(n: number) {
   return new Intl.NumberFormat("id-ID", {
@@ -25,13 +17,9 @@ function rupiah(n: number) {
 }
 
 // Leaf aktif: skill di bawah cabang yang diarsipkan tidak ikut dihitung.
-function cariLeaf(skills: Skill[], parentId: string | null): Skill[] {
-  return skills
-    .filter((s) => s.parent_id === parentId)
-    .flatMap((s) => {
-      const bawah = cariLeaf(skills, s.id);
-      return skills.some((a) => a.parent_id === s.id) ? bawah : [s];
-    });
+function cariLeaf(skills: Skill[], akar: Skill): Skill[] {
+  const anak = skills.filter((s) => s.parent_id === akar.id);
+  return anak.length === 0 ? [akar] : anak.flatMap((a) => cariLeaf(skills, a));
 }
 
 function batasKedaluwarsa() {
@@ -41,117 +29,110 @@ function batasKedaluwarsa() {
   });
 }
 
-function Kartu({ judul, href, children }: { judul: string; href: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded border p-3">
-      <h2 className="font-bold">
-        <Link href={href} className="underline">{judul}</Link>
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-async function Ringkasan() {
+async function Isi() {
   await connection();
   const supabase = await createClient();
-  const [skills, status, setelan, bulanan, projects, journey, dokumen, evaluasi] = await Promise.all([
-    supabase.from("skill_nodes").select("id, parent_id").is("archived_at", null),
-    supabase.from("skill_status_now").select("skill_id, status"),
-    supabase.from("finance_settings").select("saldo_awal").maybeSingle(),
-    supabase.from("finance_monthly").select("masuk, keluar"),
-    supabase
-      .from("projects")
-      .select("id, name, progress")
-      .eq("status", "Active")
-      .is("archived_at", null),
-    supabase
-      .from("journey_entries")
-      .select("id, title, category, tanggal")
-      .is("archived_at", null)
-      .order("tanggal", { ascending: false })
-      .order("id", { ascending: false })
-      .limit(5),
-    supabase
-      .from("resources")
-      .select("id, name, kedaluwarsa")
-      .eq("status", "Active")
-      .is("archived_at", null)
-      .lte("kedaluwarsa", batasKedaluwarsa())
-      .order("kedaluwarsa"),
-    supabase
-      .from("monthly_reviews")
-      .select("fokus")
-      .neq("fokus", "")
-      .order("bulan", { ascending: false })
-      .limit(1),
-  ]);
+  const [skills, status, tiers, setelan, bulanan, projects, dokumen, evaluasi] =
+    await Promise.all([
+      supabase.from("skill_nodes").select("id, parent_id, name").is("archived_at", null),
+      supabase.from("skill_status_now").select("skill_id, status"),
+      supabase.from("skill_tier_history").select("skill_id, tier"),
+      supabase.from("finance_settings").select("saldo_awal").maybeSingle(),
+      supabase.from("finance_monthly").select("masuk, keluar"),
+      supabase.from("projects").select("id").eq("status", "Active").is("archived_at", null),
+      supabase
+        .from("resources")
+        .select("id, name, kedaluwarsa")
+        .eq("status", "Active")
+        .is("archived_at", null)
+        .lte("kedaluwarsa", batasKedaluwarsa()),
+      supabase
+        .from("monthly_reviews")
+        .select("fokus")
+        .neq("fokus", "")
+        .order("bulan", { ascending: false })
+        .limit(1),
+    ]);
 
   const gagal =
-    skills.error ?? status.error ?? setelan.error ?? bulanan.error ??
-    projects.error ?? journey.error ?? dokumen.error ?? evaluasi.error;
-  if (gagal) return <p className="text-red-600">Gagal memuat: {gagal.message}</p>;
+    skills.error ?? status.error ?? tiers.error ?? setelan.error ?? bulanan.error ??
+    projects.error ?? dokumen.error ?? evaluasi.error;
+  if (gagal) return <p className="p-4 text-red-400">Gagal memuat: {gagal.message}</p>;
 
   const statusSkill = new Map(status.data!.map((s) => [s.skill_id, s.status]));
-  const leaf = cariLeaf(skills.data!, null);
-  const jumlah = (nama: string) =>
-    leaf.filter((s) => (statusSkill.get(s.id) ?? "Belum") === nama).length;
+  const leaf = skills.data!
+    .filter((s) => s.parent_id === null)
+    .flatMap((akar) => cariLeaf(skills.data!, akar));
+  const praktik = leaf.filter((s) => statusSkill.get(s.id) === "Sudah Praktik").length;
+
+  const aktif = new Set(skills.data!.map((s) => s.id));
+  const tertinggi = tiers.data!
+    .filter((t) => aktif.has(t.skill_id))
+    .reduce((n, t) => Math.max(n, TIER.indexOf(t.tier as Tier)), 0);
+
   const saldo = bulanan.data!.reduce(
     (total, b) => total + b.masuk - b.keluar,
     setelan.data?.saldo_awal ?? 0,
   );
+
+  const jumlahDokumen = dokumen.data!.length;
   const fokus = evaluasi.data![0]?.fokus;
 
+  const benda: Benda[] = [
+    { href: "/uang", ikon: "brankas", label: "Brankas", info: rupiah(saldo), x: 130, y: 370 },
+    {
+      href: "/inventory",
+      ikon: "dokumen",
+      label: "Inventory",
+      info: jumlahDokumen ? `${jumlahDokumen} segera habis` : "barang & dokumen",
+      penting: jumlahDokumen > 0,
+      x: 290,
+      y: 440,
+    },
+    { href: "/arsip", ikon: "kotak", label: "Arsip", info: "simpanan lama", x: 130, y: 650 },
+    { href: "/projects", ikon: "layar", label: "Projects", info: `${projects.data!.length} aktif`, x: 570, y: 285 },
+    { href: "/journey", ikon: "buku", label: "Journey", info: "catat hari ini", x: 505, y: 495 },
+    { href: "/rapor", ikon: "papan", label: "Rapor", info: "papan rencana", x: 1075, y: 215 },
+    { href: "/skills", ikon: "pohon", label: "Skill Tree", info: `${praktik}/${leaf.length} praktik`, x: 1175, y: 440 },
+  ];
+
   return (
-    <div className="flex flex-col gap-3">
-      {dokumen.data!.length > 0 && (
-        <Kartu judul="⚠ Perlu perhatian" href="/inventory">
-          {dokumen.data!.map((d) => (
-            <p key={d.id}>{d.name}, berlaku sampai {d.kedaluwarsa}</p>
-          ))}
-        </Kartu>
-      )}
-      <Kartu judul="Fokus sekarang" href="/rapor">
-        <p className="whitespace-pre-line">{fokus ?? "Belum diisi di Rapor."}</p>
-      </Kartu>
-      <Kartu judul="Skill" href="/skills">
-        <p>Belum {jumlah("Belum")} · Belajar {jumlah("Belajar")} · Sudah Praktik {jumlah("Sudah Praktik")}</p>
-      </Kartu>
-      <Kartu judul="Project aktif" href="/projects">
-        {projects.data!.length === 0 && <p>Belum ada.</p>}
-        {projects.data!.map((p) => (
-          <p key={p.id}>{p.name}, {p.progress}%</p>
-        ))}
-      </Kartu>
-      <Kartu judul="Saldo" href="/uang">
-        <p className="text-2xl font-bold">{rupiah(saldo)}</p>
-      </Kartu>
-      <Kartu judul="Terbaru" href="/journey">
-        {journey.data!.length === 0 && <p>Belum ada catatan.</p>}
-        {journey.data!.map((j) => (
-          <p key={j.id}>{j.tanggal} [{j.category}] {j.title}</p>
-        ))}
-      </Kartu>
+    <div className="flex min-h-full flex-col">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-2 p-3">
+        <header className="flex items-center gap-3">
+          <div
+            className="size-14 shrink-0 rounded-full border-2 bg-cover bg-center"
+            style={{ backgroundImage: "url(/art/avatar.jpg)", borderColor: "var(--biru)" }}
+          />
+          <div className="flex-1">
+            <h1 className="font-bold">Rangga</h1>
+            <p className="text-xs text-biru">✦ {TIER[tertinggi]}</p>
+          </div>
+          <form action={logout}>
+            <button type="submit" aria-label="Keluar" className="px-3 py-1">⏻</button>
+          </form>
+        </header>
+        <Link
+          href="/rapor"
+          className="rounded-xl border bg-panel px-3 py-2"
+          style={{ borderColor: "var(--emas)" }}
+        >
+          <span className="block text-xs font-bold text-emas">🚩 MAIN QUEST</span>
+          <span className="line-clamp-2">{fokus ?? "Belum ada. Isi Fokus berikutnya di Rapor."}</span>
+        </Link>
+      </div>
+      <div className="flex flex-1 flex-col justify-center">
+        <Kamar benda={benda} />
+      </div>
     </div>
   );
 }
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-bold">REAL LIFE RPG</h1>
-        <form action={logout}>
-          <button type="submit" className="rounded border px-3 py-1">Keluar</button>
-        </form>
-      </div>
-      <nav className="mb-4 flex flex-wrap gap-3">
-        {MENU.map(([href, label]) => (
-          <Link key={href} href={href} className="underline">{label}</Link>
-        ))}
-      </nav>
-      <Suspense fallback={<p>Memuat...</p>}>
-        <Ringkasan />
+    <main className="fixed inset-0 overflow-y-auto bg-background">
+      <Suspense fallback={<p className="p-4">Masuk ke kamar...</p>}>
+        <Isi />
       </Suspense>
     </main>
   );
