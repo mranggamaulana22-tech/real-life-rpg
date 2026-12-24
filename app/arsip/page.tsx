@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Layar from "@/app/Layar";
+import Simpan from "@/app/Simpan";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ARSIP } from "@/lib/arsip";
@@ -32,7 +33,7 @@ async function Daftar() {
               <input type="hidden" name="tabel" value={a.tabel} />
               <input type="hidden" name="id" value={baris.id} />
               <span className="flex-1">{baris[a.judul]}</span>
-              <button type="submit" className="rounded border px-3 py-1">Kembalikan</button>
+              <Simpan className="rounded border px-3 py-1">Kembalikan</Simpan>
             </form>
           ))}
         </section>
@@ -43,9 +44,7 @@ async function Daftar() {
 
 export default function ArsipPage() {
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="underline">← Balik ke kamar</Link>
-      <h1 className="my-4 text-xl font-bold">Arsip</h1>
+    <Layar judul="Arsip" gambar="kotak">
       <p className="mb-4 text-sm">
         Subskill ikut muncul lagi begitu induknya dikembalikan.
       </p>
@@ -56,6 +55,6 @@ export default function ArsipPage() {
       <Suspense fallback={<p>Memuat...</p>}>
         <Daftar />
       </Suspense>
-    </main>
+    </Layar>
   );
 }

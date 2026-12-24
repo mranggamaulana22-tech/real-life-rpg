@@ -1,4 +1,6 @@
-import Link from "next/link";
+import Layar from "@/app/Layar";
+import Simpan from "@/app/Simpan";
+import { Kosong, Medan, Pilihan } from "@/app/ui";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { KATEGORI } from "@/lib/journey";
@@ -24,25 +26,31 @@ function FormCatatan({ skills, data }: { skills: Skill[]; data?: Catatan }) {
   const skillHilang = data?.skill_id && !skills.some((s) => s.id === data.skill_id);
 
   return (
-    <form action={simpanCatatan} className="flex flex-col gap-2">
+    <form action={simpanCatatan} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={data?.id ?? ""} />
-      <input name="title" defaultValue={data?.title} placeholder="Judul" required className={input} />
-      <select name="category" defaultValue={data?.category ?? "Activity"} className={input}>
-        {KATEGORI.map((k) => (
-          <option key={k}>{k}</option>
-        ))}
-      </select>
-      <input name="tanggal" type="date" defaultValue={data?.tanggal} className={input} />
-      <textarea name="description" defaultValue={data?.description ?? ""} placeholder="Cerita" className={input} />
-      <textarea name="pelajaran" defaultValue={data?.pelajaran ?? ""} placeholder="Pelajaran (opsional)" className={input} />
-      <select name="skill_id" defaultValue={data?.skill_id ?? ""} className={input}>
-        <option value="">Tanpa skill</option>
-        {skillHilang && <option value={data.skill_id!}>(skill diarsipkan)</option>}
-        {skills.map((s) => (
-          <option key={s.id} value={s.id}>{s.name}</option>
-        ))}
-      </select>
-      <button type="submit" className={tombol}>{data ? "Simpan" : "Catat"}</button>
+      <Medan label="Judul">
+        <input name="title" defaultValue={data?.title} placeholder="Hari ini ngapain?" required className={input} />
+      </Medan>
+      <Pilihan label="Jenis" name="category" opsi={KATEGORI} awal={data?.category ?? "Activity"} />
+      <Medan label="Tanggal">
+        <input name="tanggal" type="date" defaultValue={data?.tanggal} className={input} />
+      </Medan>
+      <Medan label="Cerita">
+        <textarea name="description" rows={3} defaultValue={data?.description ?? ""} className={input} />
+      </Medan>
+      <Medan label="Pelajaran (opsional)">
+        <textarea name="pelajaran" rows={2} defaultValue={data?.pelajaran ?? ""} className={input} />
+      </Medan>
+      <Medan label="Skill terkait">
+        <select name="skill_id" defaultValue={data?.skill_id ?? ""} className={input}>
+          <option value="">Tanpa skill</option>
+          {skillHilang && <option value={data.skill_id!}>(skill diarsipkan)</option>}
+          {skills.map((s) => (
+            <option key={s.id} value={s.id}>{s.name}</option>
+          ))}
+        </select>
+      </Medan>
+      <Simpan className={tombol}>{data ? "Simpan" : "Catat"}</Simpan>
     </form>
   );
 }
@@ -65,7 +73,11 @@ async function Daftar() {
 
   return (
     <div className="flex flex-col gap-3">
-      <FormCatatan skills={skills.data!} />
+      <details className="tambah border">
+        <summary>＋ Catat kejadian</summary>
+        <FormCatatan skills={skills.data!} />
+      </details>
+      {catatan.data!.length === 0 && <Kosong ikon="📖">Bukunya masih kosong. Catat kejadian pertama lu.</Kosong>}
       {catatan.data!.map((c) => (
         <details key={c.id} className="rounded border p-3">
           <summary className="cursor-pointer">
@@ -75,7 +87,7 @@ async function Daftar() {
             <FormCatatan skills={skills.data!} data={c} />
             <form action={arsipkanCatatan}>
               <input type="hidden" name="id" value={c.id} />
-              <button type="submit" className={`${tombol} text-red-600`}>Arsipkan</button>
+              <Simpan className={`${tombol} text-red-400`}>Arsipkan</Simpan>
             </form>
           </div>
         </details>
@@ -86,12 +98,10 @@ async function Daftar() {
 
 export default function JourneyPage() {
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="underline">← Balik ke kamar</Link>
-      <h1 className="my-4 text-xl font-bold">Journey</h1>
+    <Layar judul="Journey" gambar="buku">
       <Suspense fallback={<p>Memuat...</p>}>
         <Daftar />
       </Suspense>
-    </main>
+    </Layar>
   );
 }

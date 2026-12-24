@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { TIER, type Tier } from "@/lib/tier";
+import Pasang from "./Pasang";
 import Kamar, { type Benda } from "./Kamar";
 import { logout } from "./login/actions";
 
@@ -112,6 +113,7 @@ async function Isi() {
             <button type="submit" aria-label="Keluar" className="px-3 py-1">⏻</button>
           </form>
         </header>
+        <Pasang diam />
         <Link
           href="/rapor"
           className="rounded-xl border bg-panel px-3 py-2"

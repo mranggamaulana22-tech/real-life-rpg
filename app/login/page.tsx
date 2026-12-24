@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import Pasang from "@/app/Pasang";
+import Simpan from "@/app/Simpan";
+import { Medan } from "@/app/ui";
 import { login } from "./actions";
 
 async function PesanGagal({
@@ -8,7 +11,7 @@ async function PesanGagal({
 }) {
   const { gagal } = await searchParams;
   if (!gagal) return null;
-  return <p className="mb-3 text-red-600">Email atau password salah.</p>;
+  return <p className="text-center text-red-400">Email atau password salah.</p>;
 }
 
 export default function LoginPage({
@@ -17,16 +20,23 @@ export default function LoginPage({
   searchParams: Promise<{ gagal?: string }>;
 }) {
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <h1 className="mb-4 text-xl font-bold">Masuk</h1>
-      <Suspense>
-        <PesanGagal searchParams={searchParams} />
-      </Suspense>
-      <form action={login} className="flex flex-col gap-3">
-        <input name="email" type="email" placeholder="Email" required className="rounded border p-2" />
-        <input name="password" type="password" placeholder="Password" required className="rounded border p-2" />
-        <button type="submit" className="rounded border p-2 font-medium">Masuk</button>
-      </form>
+    <main className="layar gerbang">
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-3 rounded-2xl border bg-background/90 p-5">
+        <h1 className="text-center text-2xl font-bold">REAL LIFE RPG</h1>
+        <Suspense>
+          <PesanGagal searchParams={searchParams} />
+        </Suspense>
+        <form action={login} className="flex flex-col gap-3">
+          <Medan label="Email">
+            <input name="email" type="email" autoComplete="email" required className="w-full border px-3 py-2" />
+          </Medan>
+          <Medan label="Password">
+            <input name="password" type="password" autoComplete="current-password" required className="w-full border px-3 py-2" />
+          </Medan>
+          <Simpan className="px-3 py-2">Masuk ke kamar</Simpan>
+        </form>
+        <Pasang />
+      </div>
     </main>
   );
 }

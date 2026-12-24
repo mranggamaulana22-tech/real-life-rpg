@@ -1,4 +1,6 @@
-import Link from "next/link";
+import Layar from "@/app/Layar";
+import Simpan from "@/app/Simpan";
+import { Kosong, Medan, Pilihan } from "@/app/ui";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { KATEGORI_BARANG, STATUS_BARANG } from "@/lib/inventory";
@@ -30,35 +32,37 @@ function FormBarang({ projects, data }: { projects: Project[]; data?: Barang }) 
   return (
     <form action={simpanBarang} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={data?.id ?? ""} />
-      <input name="name" defaultValue={data?.name} placeholder="Nama" required className={input} />
-      <select name="category" defaultValue={data?.category ?? "Equipment"} className={input}>
-        {KATEGORI_BARANG.map((k) => (
-          <option key={k}>{k}</option>
-        ))}
-      </select>
-      <select name="status" defaultValue={data?.status ?? "Active"} className={input}>
-        {STATUS_BARANG.map((s) => (
-          <option key={s}>{s}</option>
-        ))}
-      </select>
-      <input name="kondisi" defaultValue={data?.kondisi ?? ""} placeholder="Kondisi" className={input} />
-      <label>
-        Diperoleh
-        <input name="diperoleh" type="date" defaultValue={data?.diperoleh ?? ""} className={input} />
-      </label>
-      <label>
-        Berlaku sampai
-        <input name="kedaluwarsa" type="date" defaultValue={data?.kedaluwarsa ?? ""} className={input} />
-      </label>
-      <input name="tujuan" defaultValue={data?.tujuan ?? ""} placeholder="Kegunaan" className={input} />
-      <textarea name="catatan" defaultValue={data?.catatan ?? ""} placeholder="Catatan (jangan isi nomor KTP/SIM/paspor)" className={input} />
-      <select name="project_id" defaultValue={data?.project_id ?? ""} className={input}>
-        <option value="">Tanpa project</option>
-        {projects.map((p) => (
-          <option key={p.id} value={p.id}>{p.name}</option>
-        ))}
-      </select>
-      <button type="submit" className={tombol}>{data ? "Simpan" : "Tambah"}</button>
+      <Medan label="Nama">
+        <input name="name" defaultValue={data?.name} required className={input} />
+      </Medan>
+      <Pilihan label="Kategori" name="category" opsi={KATEGORI_BARANG} awal={data?.category ?? "Equipment"} />
+      <Pilihan label="Status" name="status" opsi={STATUS_BARANG} awal={data?.status ?? "Active"} />
+      <div className="grid grid-cols-2 gap-3">
+        <Medan label="Diperoleh">
+          <input name="diperoleh" type="date" defaultValue={data?.diperoleh ?? ""} className={input} />
+        </Medan>
+        <Medan label="Berlaku sampai">
+          <input name="kedaluwarsa" type="date" defaultValue={data?.kedaluwarsa ?? ""} className={input} />
+        </Medan>
+      </div>
+      <Medan label="Kondisi">
+        <input name="kondisi" defaultValue={data?.kondisi ?? ""} className={input} />
+      </Medan>
+      <Medan label="Kegunaan">
+        <input name="tujuan" defaultValue={data?.tujuan ?? ""} className={input} />
+      </Medan>
+      <Medan label="Catatan (jangan isi nomor KTP/SIM/paspor)">
+        <textarea name="catatan" rows={2} defaultValue={data?.catatan ?? ""} className={input} />
+      </Medan>
+      <Medan label="Project terkait">
+        <select name="project_id" defaultValue={data?.project_id ?? ""} className={input}>
+          <option value="">Tanpa project</option>
+          {projects.map((p) => (
+            <option key={p.id} value={p.id}>{p.name}</option>
+          ))}
+        </select>
+      </Medan>
+      <Simpan className={tombol}>{data ? "Simpan" : "Tambah"}</Simpan>
     </form>
   );
 }
@@ -87,12 +91,13 @@ async function Daftar() {
 
   return (
     <div className="flex flex-col gap-3">
-      <details className="rounded border p-3">
-        <summary className="cursor-pointer font-medium">Barang atau dokumen baru</summary>
+      <details className="tambah border">
+        <summary>＋ Barang atau dokumen baru</summary>
         <div className="mt-3">
           <FormBarang projects={projects.data!} />
         </div>
       </details>
+      {barang.data!.length === 0 && <Kosong ikon="🎒">Tas masih kosong. Masukin barang pertama.</Kosong>}
       {(barang.data as Barang[]).map((b) => (
         <details key={b.id} className="rounded border p-3">
           <summary className="cursor-pointer">
@@ -105,7 +110,7 @@ async function Daftar() {
             <FormBarang projects={projects.data!} data={b} />
             <form action={arsipkanBarang}>
               <input type="hidden" name="id" value={b.id} />
-              <button type="submit" className={`${tombol} text-red-600`}>Arsipkan</button>
+              <Simpan className={`${tombol} text-red-400`}>Arsipkan</Simpan>
             </form>
           </div>
         </details>
@@ -116,12 +121,10 @@ async function Daftar() {
 
 export default function InventoryPage() {
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="underline">← Balik ke kamar</Link>
-      <h1 className="my-4 text-xl font-bold">Inventory</h1>
+    <Layar judul="Inventory" gambar="dokumen">
       <Suspense fallback={<p>Memuat...</p>}>
         <Daftar />
       </Suspense>
-    </main>
+    </Layar>
   );
 }

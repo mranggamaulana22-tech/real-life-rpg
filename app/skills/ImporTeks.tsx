@@ -19,8 +19,8 @@ export default function ImporTeks() {
   }
 
   return (
-    <details className="mb-4 rounded border p-3">
-      <summary className="cursor-pointer font-medium">Tempel teks</summary>
+    <details className="tambah border">
+      <summary>＋ Tempel teks</summary>
       <textarea
         value={teks}
         onChange={(e) => setTeks(e.target.value)}

@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import Layar from "@/app/Layar";
+import Simpan from "@/app/Simpan";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { tierBerikutnya, type Tier } from "@/lib/tier";
@@ -74,18 +75,18 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             <form key={s.id} action={ubahSyarat} className="flex items-center gap-2">
               <input type="hidden" name="id" value={s.id} />
               <input type="hidden" name="skill_id" value={id} />
-              <button type="submit" name="aksi" value={s.terpenuhi ? "batal" : "centang"} className={tombol}>
+              <Simpan name="aksi" value={s.terpenuhi ? "batal" : "centang"} className={tombol}>
                 {s.terpenuhi ? "☑" : "☐"}
-              </button>
+              </Simpan>
               <span className="flex-1">{s.isi}</span>
-              <button type="submit" name="aksi" value="arsip" className="text-sm underline">Arsipkan</button>
+              <Simpan name="aksi" value="arsip" className="text-sm underline">Arsipkan</Simpan>
             </form>
           ))}
           <form action={tambahSyarat} className="flex gap-2">
             <input type="hidden" name="skill_id" value={id} />
             <input type="hidden" name="tier" value={tujuan} />
             <input name="isi" placeholder="Syarat baru" required className={input} />
-            <button type="submit" className={tombol}>Tambah</button>
+            <Simpan className={tombol}>Tambah</Simpan>
           </form>
           <form action={naikTier}>
             <input type="hidden" name="skill_id" value={id} />
@@ -93,9 +94,9 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             <label className="mb-2 flex gap-2">
               <input type="checkbox" required /> Gw yakin sudah layak naik tier
             </label>
-            <button type="submit" disabled={!adaBuktiBaru} className={tombol}>
+            <Simpan disabled={!adaBuktiBaru} className={tombol}>
               Naik ke {tujuan}
-            </button>
+            </Simpan>
             {!adaBuktiBaru && <p className="text-sm">Tambahkan evidence baru dulu.</p>}
           </form>
         </section>
@@ -116,7 +117,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             <form action={arsipkanEvidence}>
               <input type="hidden" name="id" value={b.id} />
               <input type="hidden" name="skill_id" value={id} />
-              <button type="submit" className="text-sm underline">Arsipkan</button>
+              <Simpan className="text-sm underline">Arsipkan</Simpan>
             </form>
           </div>
         ))}
@@ -126,7 +127,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           <textarea name="description" placeholder="Deskripsi" className={input} />
           <input name="url" type="url" pattern="https?://.+" placeholder="https://..." className={input} />
           <input name="tanggal" type="date" className={input} />
-          <button type="submit" className={tombol}>Tambah evidence</button>
+          <Simpan className={tombol}>Tambah evidence</Simpan>
         </form>
       </section>
 
@@ -144,13 +145,12 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
 export default function SkillPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/skills" className="underline">← Skill Tree</Link>
+    <Layar judul="Tier &amp; Evidence" gambar="rak" kembali="/skills" labelKembali="Skill Tree">
       <div className="mt-4">
         <Suspense fallback={<p>Memuat...</p>}>
           <Detail params={params} />
         </Suspense>
       </div>
-    </main>
+    </Layar>
   );
 }

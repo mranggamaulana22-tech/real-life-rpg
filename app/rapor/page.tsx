@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Layar from "@/app/Layar";
+import Simpan from "@/app/Simpan";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -133,7 +134,7 @@ async function Rapor({ searchParams }: { searchParams: Promise<{ bulan?: string 
             <textarea name={key} defaultValue={evaluasi.data?.[key] ?? ""} className={input} />
           </label>
         ))}
-        <button type="submit" className={tombol}>Simpan refleksi</button>
+        <Simpan className={tombol}>Simpan refleksi</Simpan>
       </form>
     </div>
   );
@@ -145,12 +146,10 @@ export default function RaporPage({
   searchParams: Promise<{ bulan?: string }>;
 }) {
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="underline">← Balik ke kamar</Link>
-      <h1 className="my-4 text-xl font-bold">Rapor Bulanan</h1>
+    <Layar judul="Rapor" gambar="papan">
       <Suspense fallback={<p>Memuat...</p>}>
         <Rapor searchParams={searchParams} />
       </Suspense>
-    </main>
+    </Layar>
   );
 }

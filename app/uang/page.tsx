@@ -1,4 +1,6 @@
-import Link from "next/link";
+import Layar from "@/app/Layar";
+import Simpan from "@/app/Simpan";
+import { Kosong, Medan, Pilihan } from "@/app/ui";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -28,18 +30,32 @@ function rupiah(n: number) {
 
 function FormTransaksi({ hariIni, data }: { hariIni: string; data?: Transaksi }) {
   return (
-    <form action={simpanTransaksi} className="flex flex-col gap-2">
+    <form action={simpanTransaksi} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={data?.id ?? ""} />
-      <select name="type" defaultValue={data?.type ?? "keluar"} className={input}>
-        <option value="keluar">Pengeluaran</option>
-        <option value="masuk">Pemasukan</option>
-      </select>
-      <input name="title" defaultValue={data?.title} placeholder="Judul" required className={input} />
-      <input name="amount" type="number" min="1" step="1" defaultValue={data?.amount} placeholder="Jumlah (Rp)" required className={input} />
-      <input name="category" defaultValue={data?.category} placeholder="Kategori, mis. Bensin" className={input} />
-      <input name="tanggal" type="date" defaultValue={data?.tanggal ?? hariIni} required className={input} />
-      <textarea name="description" defaultValue={data?.description ?? ""} placeholder="Catatan (opsional)" className={input} />
-      <button type="submit" className={tombol}>{data ? "Simpan" : "Catat"}</button>
+      <Pilihan
+        label="Jenis"
+        name="type"
+        opsi={[["keluar", "− Pengeluaran"], ["masuk", "+ Pemasukan"]]}
+        awal={data?.type ?? "keluar"}
+      />
+      <Medan label="Jumlah (Rp)">
+        <input name="amount" type="number" inputMode="numeric" min="1" step="1" defaultValue={data?.amount} required className={`${input} text-2xl`} />
+      </Medan>
+      <Medan label="Untuk apa">
+        <input name="title" defaultValue={data?.title} required className={input} />
+      </Medan>
+      <div className="grid grid-cols-2 gap-3">
+        <Medan label="Kategori">
+          <input name="category" defaultValue={data?.category} placeholder="mis. Bensin" className={input} />
+        </Medan>
+        <Medan label="Tanggal">
+          <input name="tanggal" type="date" defaultValue={data?.tanggal ?? hariIni} required className={input} />
+        </Medan>
+      </div>
+      <Medan label="Catatan (opsional)">
+        <textarea name="description" rows={2} defaultValue={data?.description ?? ""} className={input} />
+      </Medan>
+      <Simpan className={tombol}>{data ? "Simpan" : "Catat"}</Simpan>
     </form>
   );
 }
@@ -70,17 +86,20 @@ async function Isi() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-2xl font-bold">{rupiah(saldo)}</p>
+      <p className="text-center text-3xl font-bold text-emas">🪙 {rupiah(saldo)}</p>
 
       <details className="rounded border p-3">
         <summary className="cursor-pointer">Saldo awal: {rupiah(saldoAwal)}</summary>
         <form action={simpanSaldoAwal} className="mt-3 flex gap-2">
           <input name="saldo_awal" type="number" step="1" defaultValue={saldoAwal} required className={input} />
-          <button type="submit" className={tombol}>Simpan</button>
+          <Simpan className={tombol}>Simpan</Simpan>
         </form>
       </details>
 
-      <FormTransaksi hariIni={hariIni} />
+      <details className="tambah border">
+        <summary>＋ Catat transaksi</summary>
+        <FormTransaksi hariIni={hariIni} />
+      </details>
 
       {bulan.length > 0 && (
         <section>
@@ -95,6 +114,7 @@ async function Isi() {
 
       <section className="flex flex-col gap-2">
         <h2 className="font-bold">Transaksi (100 terbaru)</h2>
+        {transaksi.data!.length === 0 && <Kosong ikon="🪙">Brankas belum ada catatan keluar masuk.</Kosong>}
         {(transaksi.data as Transaksi[]).map((t) => (
           <details key={t.id} className="rounded border p-3">
             <summary className="cursor-pointer">
@@ -104,7 +124,7 @@ async function Isi() {
               <FormTransaksi hariIni={hariIni} data={t} />
               <form action={arsipkanTransaksi}>
                 <input type="hidden" name="id" value={t.id} />
-                <button type="submit" className={`${tombol} text-red-600`}>Arsipkan</button>
+                <Simpan className={`${tombol} text-red-400`}>Arsipkan</Simpan>
               </form>
             </div>
           </details>
@@ -116,12 +136,10 @@ async function Isi() {
 
 export default function UangPage() {
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="underline">← Balik ke kamar</Link>
-      <h1 className="my-4 text-xl font-bold">Uang</h1>
+    <Layar judul="Brankas" gambar="brankas">
       <Suspense fallback={<p>Memuat...</p>}>
         <Isi />
       </Suspense>
-    </main>
+    </Layar>
   );
 }

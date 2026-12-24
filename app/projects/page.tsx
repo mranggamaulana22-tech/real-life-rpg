@@ -1,4 +1,6 @@
-import Link from "next/link";
+import Layar from "@/app/Layar";
+import Simpan from "@/app/Simpan";
+import { Kosong, Medan, Pilihan } from "@/app/ui";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { KATEGORI_PROJECT, STATUS_PROJECT } from "@/lib/project";
@@ -39,29 +41,27 @@ function FormProject({ skills, data }: { skills: Skill[]; data?: Project }) {
       {tersembunyi.map((id) => (
         <input key={id} type="hidden" name="skill_ids" value={id} />
       ))}
-      <input name="name" defaultValue={data?.name} placeholder="Nama project" required className={input} />
-      <select name="category" defaultValue={data?.category ?? "Personal"} className={input}>
-        {KATEGORI_PROJECT.map((k) => (
-          <option key={k}>{k}</option>
+      <Medan label="Nama project">
+        <input name="name" defaultValue={data?.name} required className={input} />
+      </Medan>
+      <Pilihan label="Status" name="status" opsi={STATUS_PROJECT} awal={data?.status ?? "Planned"} />
+      <Pilihan label="Kategori" name="category" opsi={KATEGORI_PROJECT} awal={data?.category ?? "Personal"} />
+      <Medan label="Progress (%)">
+        <input name="progress" type="number" inputMode="numeric" min="0" max="100" defaultValue={data?.progress ?? 0} className={input} />
+      </Medan>
+      <div className="grid grid-cols-2 gap-3">
+        {tanggal.map(([key, label]) => (
+          <Medan key={key} label={label}>
+            <input name={key} type="date" defaultValue={data?.[key] ?? ""} className={input} />
+          </Medan>
         ))}
-      </select>
-      <select name="status" defaultValue={data?.status ?? "Planned"} className={input}>
-        {STATUS_PROJECT.map((s) => (
-          <option key={s}>{s}</option>
-        ))}
-      </select>
-      <label>
-        Progress (%)
-        <input name="progress" type="number" min="0" max="100" defaultValue={data?.progress ?? 0} className={input} />
-      </label>
-      {tanggal.map(([key, label]) => (
-        <label key={key}>
-          {label}
-          <input name={key} type="date" defaultValue={data?.[key] ?? ""} className={input} />
-        </label>
-      ))}
-      <textarea name="description" defaultValue={data?.description ?? ""} placeholder="Deskripsi" className={input} />
-      <textarea name="hasil" defaultValue={data?.hasil ?? ""} placeholder="Hasil (opsional)" className={input} />
+      </div>
+      <Medan label="Deskripsi">
+        <textarea name="description" rows={3} defaultValue={data?.description ?? ""} className={input} />
+      </Medan>
+      <Medan label="Hasil (opsional)">
+        <textarea name="hasil" rows={2} defaultValue={data?.hasil ?? ""} className={input} />
+      </Medan>
       {skills.length > 0 && (
         <fieldset className="max-h-40 overflow-y-auto rounded border p-2">
           <legend>Skill terkait</legend>
@@ -73,7 +73,7 @@ function FormProject({ skills, data }: { skills: Skill[]; data?: Project }) {
           ))}
         </fieldset>
       )}
-      <button type="submit" className={tombol}>{data ? "Simpan" : "Tambah project"}</button>
+      <Simpan className={tombol}>{data ? "Simpan" : "Tambah project"}</Simpan>
     </form>
   );
 }
@@ -95,12 +95,13 @@ async function Daftar() {
 
   return (
     <div className="flex flex-col gap-3">
-      <details className="rounded border p-3">
-        <summary className="cursor-pointer font-medium">Project baru</summary>
+      <details className="tambah border">
+        <summary>＋ Project baru</summary>
         <div className="mt-3">
           <FormProject skills={skills.data!} />
         </div>
       </details>
+      {projects.data!.length === 0 && <Kosong ikon="🖥️">Belum ada project. Mau bikin apa?</Kosong>}
       {(projects.data as Project[]).map((p) => (
         <details key={p.id} className="rounded border p-3">
           <summary className="cursor-pointer">
@@ -110,7 +111,7 @@ async function Daftar() {
             <FormProject skills={skills.data!} data={p} />
             <form action={arsipkanProject}>
               <input type="hidden" name="id" value={p.id} />
-              <button type="submit" className={`${tombol} text-red-600`}>Arsipkan</button>
+              <Simpan className={`${tombol} text-red-400`}>Arsipkan</Simpan>
             </form>
           </div>
         </details>
@@ -121,12 +122,10 @@ async function Daftar() {
 
 export default function ProjectsPage() {
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="underline">← Balik ke kamar</Link>
-      <h1 className="my-4 text-xl font-bold">Projects</h1>
+    <Layar judul="Projects" gambar="layar">
       <Suspense fallback={<p>Memuat...</p>}>
         <Daftar />
       </Suspense>
-    </main>
+    </Layar>
   );
 }

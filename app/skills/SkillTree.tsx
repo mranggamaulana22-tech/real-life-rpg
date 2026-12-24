@@ -4,6 +4,7 @@ import { STATUS, gabungStatus, type Status } from "@/lib/status";
 import { createClient } from "@/lib/supabase/server";
 import { arsipkanSkill, tambahSkill, ubahSkill } from "./actions";
 import { ubahStatus } from "./status";
+import Simpan from "@/app/Simpan";
 
 type Skill = {
   id: string;
@@ -35,7 +36,7 @@ function FormTambah({ parentId, label }: { parentId?: string; label: string }) {
     <form action={tambahSkill} className="flex gap-2">
       <input type="hidden" name="parent_id" value={parentId ?? ""} />
       <input name="name" placeholder={label} required className={input} />
-      <button type="submit" className={tombol}>Tambah</button>
+      <Simpan className={tombol}>Tambah</Simpan>
     </form>
   );
 }
@@ -53,34 +54,39 @@ function Cabang({
   if (anak.length === 0) return null;
 
   return (
-    <ul className={parentId ? "ml-5 border-l pl-3" : ""}>
+    <ul className={parentId ? "cabang" : "pohon"}>
       {anak.map((s) => {
         const punyaAnak = skills.some((a) => a.parent_id === s.id);
         const status = statusSkill(s.id, skills, catatan);
         const terakhir = catatan.get(s.id);
 
         return (
-          <li key={s.id} className="py-1">
+          <li key={s.id}>
             <details>
-              <summary className="cursor-pointer">
-                {s.name} <span className="text-sm opacity-70">[{status}]</span>
+              <summary className="simpul">
+                <span className="permata" aria-hidden>
+                  {status === "Sudah Praktik" ? "◆" : status === "Belajar" ? "◈" : "◇"}
+                </span>
+                <span>
+                  <b>{s.name}</b>
+                  <small>{status}</small>
+                </span>
               </summary>
-              <div className="my-2 flex flex-col items-start gap-2">
+              <div className="my-2 flex flex-col items-start gap-2 rounded-xl border bg-panel p-3">
                 <Link href={`/skill/${s.id}`} className="underline">Tier &amp; evidence</Link>
                 {!punyaAnak && (
                   <form action={ubahStatus} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="id" value={s.id} />
                     {STATUS.map((pilihan) => (
-                      <button
+                      <Simpan
                         key={pilihan}
-                        type="submit"
                         name="status"
                         value={pilihan}
                         disabled={pilihan === status}
                         className={`${tombol} disabled:font-bold disabled:underline`}
                       >
                         {pilihan}
-                      </button>
+                      </Simpan>
                     ))}
                     {terakhir && <span className="text-sm">sejak {tanggal(terakhir.changed_at)}</span>}
                   </form>
@@ -89,14 +95,14 @@ function Cabang({
                   <input type="hidden" name="id" value={s.id} />
                   <input name="name" defaultValue={s.name} required className={input} />
                   <textarea name="description" defaultValue={s.description ?? ""} placeholder="Deskripsi" className={input} />
-                  <button type="submit" className={tombol}>Simpan</button>
+                  <Simpan className={tombol}>Simpan</Simpan>
                 </form>
                 <FormTambah parentId={s.id} label="Subskill baru" />
                 <form action={arsipkanSkill}>
                   <input type="hidden" name="id" value={s.id} />
-                  <button type="submit" className={`${tombol} text-red-600`}>
+                  <Simpan className={`${tombol} text-red-600`}>
                     Arsipkan (beserta subskill)
-                  </button>
+                  </Simpan>
                 </form>
               </div>
             </details>
@@ -132,7 +138,10 @@ export default async function SkillTree() {
 
   return (
     <div className="flex flex-col gap-4">
-      <FormTambah label="Skill utama baru" />
+      <details className="tambah border">
+        <summary>＋ Skill utama baru</summary>
+        <FormTambah label="Nama skill" />
+      </details>
       <Cabang skills={data} catatan={catatan} parentId={null} />
     </div>
   );
