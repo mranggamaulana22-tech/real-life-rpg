@@ -4,7 +4,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "REAL LIFE RPG",
     short_name: "Life RPG",
-    start_url: "/",
+    id: "/",
+    start_url: "/buka.html",
     display: "standalone",
     orientation: "portrait",
     background_color: "#0a1020",

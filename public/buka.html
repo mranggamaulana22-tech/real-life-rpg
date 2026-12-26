@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1020">
+<title>REAL LIFE RPG</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0a1020; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #ffc94d; }
+  .logo { position: fixed; top: calc(50% - 4rem); left: calc(50% - 4rem); width: 8rem; height: 8rem;
+          border-radius: 1.5rem; animation: naik .6s ease-in-out .1s forwards; }
+  .bawah { position: fixed; left: 0; right: 0; top: calc(50% + 2.5rem); display: flex; flex-direction: column;
+           align-items: center; gap: 1rem; opacity: 0; animation: muncul .3s ease .5s forwards; }
+  p { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: .1em; }
+  .bar { width: 14rem; height: .75rem; padding: 2px; border: 1px solid #ffc94d; box-sizing: border-box; }
+  .bar div { height: 100%; background: #ffc94d; transform-origin: left; transform: scaleX(0);
+             animation: isi 6s cubic-bezier(.1, .7, .3, 1) .5s forwards; }
+  @keyframes naik { to { transform: translateY(-3.5rem); } }
+  @keyframes muncul { to { opacity: 1; } }
+  @keyframes isi { to { transform: scaleX(.95); } }
+</style>
+</head>
+<body>
+  <img class="logo" src="/art/ikon-512.png" alt="">
+  <div class="bawah">
+    <p>REAL LIFE RPG</p>
+    <div class="bar"><div></div></div>
+  </div>
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+    // Halaman ini tetap tampil sampai kamar selesai diambil.
+    setTimeout(function () { location.replace("/"); }, 900);
+  </script>
+</body>
+</html>
