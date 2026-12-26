@@ -4,6 +4,9 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { TIER, type Tier } from "@/lib/tier";
 import Pasang from "./Pasang";
+import Jam from "./Jam";
+import Muat from "./Muat";
+import Pembuka from "./Pembuka";
 import Kamar, { type Benda } from "./Kamar";
 import { logout } from "./login/actions";
 
@@ -105,10 +108,11 @@ async function Isi() {
             className="size-14 shrink-0 rounded-full border-2 bg-cover bg-center"
             style={{ backgroundImage: "url(/art/avatar.jpg)", borderColor: "var(--biru)" }}
           />
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <h1 className="font-bold">Rangga</h1>
             <p className="text-xs text-biru">✦ {TIER[tertinggi]}</p>
           </div>
+          <Jam />
           <form action={logout}>
             <button type="submit" aria-label="Keluar" className="px-3 py-1">⏻</button>
           </form>
@@ -133,7 +137,8 @@ async function Isi() {
 export default function Home() {
   return (
     <main className="fixed inset-0 overflow-y-auto bg-background">
-      <Suspense fallback={<p className="p-4">Masuk ke kamar...</p>}>
+      <Pembuka />
+      <Suspense fallback={<Muat teks="Masuk ke kamar" />}>
         <Isi />
       </Suspense>
     </main>

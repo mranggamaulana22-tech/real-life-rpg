@@ -21,7 +21,7 @@ type Skill = { id: string; name: string };
 const input = "w-full rounded border bg-background px-2 py-1";
 const tombol = "rounded border px-3 py-1";
 
-function FormCatatan({ skills, data }: { skills: Skill[]; data?: Catatan }) {
+function FormCatatan({ hariIni, skills, data }: { hariIni: string; skills: Skill[]; data?: Catatan }) {
   // Skill yang sudah diarsipkan tetap dipertahankan saat catatan diubah.
   const skillHilang = data?.skill_id && !skills.some((s) => s.id === data.skill_id);
 
@@ -33,7 +33,7 @@ function FormCatatan({ skills, data }: { skills: Skill[]; data?: Catatan }) {
       </Medan>
       <Pilihan label="Jenis" name="category" opsi={KATEGORI} awal={data?.category ?? "Activity"} />
       <Medan label="Tanggal">
-        <input name="tanggal" type="date" defaultValue={data?.tanggal} className={input} />
+        <input name="tanggal" type="date" defaultValue={data?.tanggal ?? hariIni} className={input} />
       </Medan>
       <Medan label="Cerita">
         <textarea name="description" rows={3} defaultValue={data?.description ?? ""} className={input} />
@@ -57,6 +57,7 @@ function FormCatatan({ skills, data }: { skills: Skill[]; data?: Catatan }) {
 
 async function Daftar() {
   await connection();
+  const hariIni = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
   const supabase = await createClient();
   const [catatan, skills] = await Promise.all([
     supabase
@@ -75,7 +76,7 @@ async function Daftar() {
     <div className="flex flex-col gap-3">
       <details className="tambah border">
         <summary>＋ Catat kejadian</summary>
-        <FormCatatan skills={skills.data!} />
+        <FormCatatan hariIni={hariIni} skills={skills.data!} />
       </details>
       {catatan.data!.length === 0 && <Kosong ikon="📖">Bukunya masih kosong. Catat kejadian pertama lu.</Kosong>}
       {catatan.data!.map((c) => (
@@ -84,7 +85,7 @@ async function Daftar() {
             {c.title} <span className="text-sm opacity-70">[{c.category}] {c.tanggal}</span>
           </summary>
           <div className="mt-3 flex flex-col gap-2">
-            <FormCatatan skills={skills.data!} data={c} />
+            <FormCatatan hariIni={hariIni} skills={skills.data!} data={c} />
             <form action={arsipkanCatatan}>
               <input type="hidden" name="id" value={c.id} />
               <Simpan className={`${tombol} text-red-400`}>Arsipkan</Simpan>
