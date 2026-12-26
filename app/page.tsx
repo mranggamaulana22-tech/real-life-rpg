@@ -103,14 +103,17 @@ async function Isi() {
     <div className="flex min-h-full flex-col">
       <div className="mx-auto flex w-full max-w-md flex-col gap-2 p-3">
         <header className="flex items-center gap-3">
-          <div
-            className="size-14 shrink-0 rounded-full border-2 bg-cover bg-center"
-            style={{ backgroundImage: "url(/art/avatar.jpg)", borderColor: "var(--biru)" }}
-          />
-          <div className="min-w-0 flex-1">
-            <h1 className="font-bold">Rangga</h1>
-            <p className="text-xs text-biru">✦ {TIER[tertinggi]}</p>
-          </div>
+          <Link href="/profil" className="flex min-w-0 flex-1 items-center gap-3">
+            <div
+              className="size-14 shrink-0 rounded-full border-2 bg-cover bg-center"
+              style={{ backgroundImage: "url(/art/avatar.jpg)", borderColor: "var(--biru)" }}
+            />
+            <div className="min-w-0">
+              <h1 className="font-bold">Rangga</h1>
+              <p className="text-xs text-biru">✦ {TIER[tertinggi]}</p>
+              <p className="text-xs opacity-70">Profil ›</p>
+            </div>
+          </Link>
           <Jam />
           <form action={logout}>
             <button type="submit" aria-label="Keluar" className="px-3 py-1">⏻</button>
