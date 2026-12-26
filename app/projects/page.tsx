@@ -1,4 +1,5 @@
 import Layar from "@/app/Layar";
+import Muat from "@/app/Muat";
 import Simpan from "@/app/Simpan";
 import { Kosong, Medan, Pilihan } from "@/app/ui";
 import { connection } from "next/server";
@@ -123,7 +124,7 @@ async function Daftar() {
 export default function ProjectsPage() {
   return (
     <Layar judul="Projects" gambar="layar">
-      <Suspense fallback={<p>Memuat...</p>}>
+      <Suspense fallback={<Muat teks="Menyalakan PC" rangka />}>
         <Daftar />
       </Suspense>
     </Layar>

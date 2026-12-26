@@ -1,4 +1,5 @@
 import Layar from "@/app/Layar";
+import Muat from "@/app/Muat";
 import Simpan from "@/app/Simpan";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -52,7 +53,7 @@ export default function ArsipPage() {
       <a href="/export" className="mb-4 inline-block rounded border px-3 py-1">
         Export semua data (JSON)
       </a>
-      <Suspense fallback={<p>Memuat...</p>}>
+      <Suspense fallback={<Muat teks="Membongkar kotak" rangka />}>
         <Daftar />
       </Suspense>
     </Layar>

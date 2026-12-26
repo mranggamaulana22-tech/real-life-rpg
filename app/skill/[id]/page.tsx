@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Layar from "@/app/Layar";
+import Muat from "@/app/Muat";
 import Simpan from "@/app/Simpan";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -147,7 +148,7 @@ export default function SkillPage({ params }: { params: Promise<{ id: string }> 
   return (
     <Layar judul="Tier &amp; Evidence" gambar="rak" kembali="/skills" labelKembali="Skill Tree">
       <div className="mt-4">
-        <Suspense fallback={<p>Memuat...</p>}>
+        <Suspense fallback={<Muat teks="Membuka catatan" rangka />}>
           <Detail params={params} />
         </Suspense>
       </div>

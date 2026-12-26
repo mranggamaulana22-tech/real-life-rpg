@@ -1,4 +1,5 @@
 import Layar from "@/app/Layar";
+import Muat from "@/app/Muat";
 import Simpan from "@/app/Simpan";
 import { Kosong, Medan, Pilihan } from "@/app/ui";
 import { connection } from "next/server";
@@ -100,7 +101,7 @@ async function Daftar() {
 export default function JourneyPage() {
   return (
     <Layar judul="Journey" gambar="buku">
-      <Suspense fallback={<p>Memuat...</p>}>
+      <Suspense fallback={<Muat teks="Membuka buku" rangka />}>
         <Daftar />
       </Suspense>
     </Layar>

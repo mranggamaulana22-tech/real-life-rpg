@@ -1,4 +1,5 @@
 import Layar from "@/app/Layar";
+import Muat from "@/app/Muat";
 import Simpan from "@/app/Simpan";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -147,7 +148,7 @@ export default function RaporPage({
 }) {
   return (
     <Layar judul="Rapor" gambar="papan">
-      <Suspense fallback={<p>Memuat...</p>}>
+      <Suspense fallback={<Muat teks="Menempel rapor" rangka />}>
         <Rapor searchParams={searchParams} />
       </Suspense>
     </Layar>

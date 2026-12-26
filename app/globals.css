@@ -526,7 +526,7 @@ summary:active,
   min-height: 100dvh;
   width: 100%;
   padding: 1rem;
-  background: url(/art/kamar-meja.jpg) 45% center / cover;
+  background: url(/art/kamar.jpg) 45% center / cover;
 }
 
 @media (prefers-reduced-motion: reduce) {
