@@ -297,6 +297,95 @@ select {
   font-size: 0.9rem;
 }
 
+/* ---------- Peta skill ---------- */
+.layar .kepala.pendek {
+  height: 7.5rem;
+}
+
+.peta {
+  overflow: visible;
+}
+
+.peta-garis {
+  stroke: var(--biru);
+  stroke-opacity: 0.5;
+  stroke-width: 2;
+  stroke-dasharray: 10 4;
+  animation: alir 1.6s linear infinite;
+}
+
+/* Tepi gelap di belakang huruf supaya garis tidak menabrak tulisan. */
+.peta-nama {
+  fill: var(--foreground);
+  stroke: var(--background);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.peta-pusat {
+  filter: drop-shadow(0 0 12px rgb(76 201 240 / 0.8));
+}
+
+.peta-simpul {
+  cursor: pointer;
+  outline: none;
+  filter: drop-shadow(0 0 6px rgb(76 201 240 / 0.55));
+  animation: ayun 4s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.peta-simpul:active {
+  filter: brightness(1.6);
+}
+
+.peta-simpul:focus-visible {
+  outline: 3px solid var(--emas);
+}
+
+/* Terasa seperti kamera mendekat (masuk) atau menjauh (keluar). */
+.peta-masuk {
+  animation: zoom-masuk 0.4s ease-out;
+}
+
+.peta-keluar {
+  animation: zoom-keluar 0.4s ease-out;
+}
+
+@keyframes zoom-masuk {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+@keyframes zoom-keluar {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@keyframes alir {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+@keyframes ayun {
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peta-garis,
+  .peta-simpul,
+  .peta-masuk,
+  .peta-keluar {
+    animation: none;
+  }
+}
+
 /* ---------- Pohon skill ---------- */
 .layar .pohon > li {
   margin-bottom: 0.75rem;

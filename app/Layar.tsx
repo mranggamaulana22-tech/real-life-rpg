@@ -6,17 +6,19 @@ export default function Layar({
   gambar,
   kembali = "/",
   labelKembali = "Kamar",
+  pendek = false,
   children,
 }: {
   judul: string;
   gambar: string;
   kembali?: string;
   labelKembali?: string;
+  pendek?: boolean; // kepala lebih rendah, untuk halaman yang butuh ruang
   children: React.ReactNode;
 }) {
   return (
     <main className="layar mx-auto w-full max-w-md pb-16">
-      <div className="kepala" style={{ backgroundImage: `url(/art/${gambar}.jpg)` }}>
+      <div className={pendek ? "kepala pendek" : "kepala"} style={{ backgroundImage: `url(/art/${gambar}.jpg)` }}>
         <Link href={kembali} className="kembali">‹ {labelKembali}</Link>
         <h1>{judul}</h1>
       </div>
