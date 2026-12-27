@@ -35,31 +35,30 @@ function batasKedaluwarsa() {
 async function Isi() {
   await connection();
   const supabase = await createClient();
-  const [skills, status, tiers, setelan, bulanan, projects, dokumen, evaluasi] =
+  const [skills, status, tiers, setelan, bulanan, projects, dokumen] =
     await Promise.all([
       supabase.from("skill_nodes").select("id, parent_id, name").is("archived_at", null),
       supabase.from("skill_status_now").select("skill_id, status"),
       supabase.from("skill_tier_history").select("skill_id, tier"),
       supabase.from("finance_settings").select("saldo_awal").maybeSingle(),
       supabase.from("finance_monthly").select("masuk, keluar"),
-      supabase.from("projects").select("id").eq("status", "Active").is("archived_at", null),
+      supabase
+        .from("projects")
+        .select("id, name, progress")
+        .eq("status", "Active")
+        .is("archived_at", null)
+        .order("id", { ascending: false }),
       supabase
         .from("resources")
         .select("id, name, kedaluwarsa")
         .eq("status", "Active")
         .is("archived_at", null)
         .lte("kedaluwarsa", batasKedaluwarsa()),
-      supabase
-        .from("monthly_reviews")
-        .select("fokus")
-        .neq("fokus", "")
-        .order("bulan", { ascending: false })
-        .limit(1),
     ]);
 
   const gagal =
     skills.error ?? status.error ?? tiers.error ?? setelan.error ?? bulanan.error ??
-    projects.error ?? dokumen.error ?? evaluasi.error;
+    projects.error ?? dokumen.error;
   if (gagal) return <p className="p-4 text-red-400">Gagal memuat: {gagal.message}</p>;
 
   const statusSkill = new Map(status.data!.map((s) => [s.skill_id, s.status]));
@@ -79,7 +78,9 @@ async function Isi() {
   );
 
   const jumlahDokumen = dokumen.data!.length;
-  const fokus = evaluasi.data![0]?.fokus;
+  // Main Quest diisi otomatis: project Active teratas dan skill yang sedang dipelajari.
+  const [utama, ...lain] = projects.data!;
+  const belajar = leaf.filter((s) => statusSkill.get(s.id) === "Belajar");
 
   const benda: Benda[] = [
     { href: "/uang", ikon: "brankas", label: "Brankas", info: rupiah(saldo), x: 130, y: 370 },
@@ -120,14 +121,35 @@ async function Isi() {
           </form>
         </header>
         <Pasang diam />
-        <Link
-          href="/rapor"
-          className="rounded-xl border bg-panel px-3 py-2"
-          style={{ borderColor: "var(--emas)" }}
-        >
-          <span className="block text-xs font-bold text-emas">🚩 MAIN QUEST</span>
-          <span className="line-clamp-2">{fokus ?? "Belum ada. Isi Fokus berikutnya di Rapor."}</span>
-        </Link>
+        <section className="rounded-xl border bg-panel px-3 py-2" style={{ borderColor: "var(--emas)" }}>
+          <h2 className="text-xs font-bold text-emas">🚩 MAIN QUEST</h2>
+          {!utama && belajar.length === 0 && (
+            <Link href="/projects" className="block py-1 text-sm">
+              Belum ada. Tambah project atau mulai belajar skill ›
+            </Link>
+          )}
+          {utama && (
+            <Link href="/projects" className="flex items-center justify-between gap-2 py-1">
+              <span className="min-w-0 truncate">
+                🖥️ {utama.name} · {utama.progress}%
+                {lain.length > 0 && <span className="text-xs opacity-70"> +{lain.length} lainnya</span>}
+              </span>
+              <span aria-hidden>›</span>
+            </Link>
+          )}
+          {belajar.length > 0 && (
+            <Link
+              href={belajar.length === 1 ? `/skills?s=${belajar[0].id}` : "/skills"}
+              className={`flex items-center justify-between gap-2 py-1 text-sm ${utama ? "border-t" : ""}`}
+            >
+              <span className="min-w-0 truncate">
+                📖 Lagi belajar: {belajar.slice(0, 3).map((s) => s.name).join(", ")}
+                {belajar.length > 3 && ` +${belajar.length - 3}`}
+              </span>
+              <span aria-hidden>›</span>
+            </Link>
+          )}
+        </section>
       </div>
       <div className="flex flex-1 flex-col justify-center">
         <Kamar benda={benda} />
