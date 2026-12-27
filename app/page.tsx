@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { TIER, type Tier } from "@/lib/tier";
+import type { Langkah } from "@/lib/project";
 import Pasang from "./Pasang";
 import Jam from "./Jam";
 import Pembuka from "./Pembuka";
@@ -44,7 +45,7 @@ async function Isi() {
       supabase.from("finance_monthly").select("masuk, keluar"),
       supabase
         .from("projects")
-        .select("id, name, progress")
+        .select("id, name, progress, langkah")
         .eq("status", "Active")
         .is("archived_at", null)
         .order("id", { ascending: false }),
@@ -80,6 +81,7 @@ async function Isi() {
   const jumlahDokumen = dokumen.data!.length;
   // Main Quest diisi otomatis: project Active teratas dan skill yang sedang dipelajari.
   const [utama, ...lain] = projects.data!;
+  const berikutnya = (utama?.langkah as Langkah[] | undefined)?.find((l) => !l.selesai)?.teks;
   const belajar = leaf.filter((s) => statusSkill.get(s.id) === "Belajar");
 
   const benda: Benda[] = [
@@ -130,9 +132,12 @@ async function Isi() {
           )}
           {utama && (
             <Link href="/projects" className="flex items-center justify-between gap-2 py-1">
-              <span className="min-w-0 truncate">
-                🖥️ {utama.name} · {utama.progress}%
-                {lain.length > 0 && <span className="text-xs opacity-70"> +{lain.length} lainnya</span>}
+              <span className="min-w-0">
+                <span className="block truncate">
+                  🖥️ {utama.name} · {utama.progress}%
+                  {lain.length > 0 && <span className="text-xs opacity-70"> +{lain.length} lainnya</span>}
+                </span>
+                {berikutnya && <span className="block truncate text-xs text-biru">Berikutnya: {berikutnya}</span>}
               </span>
               <span aria-hidden>›</span>
             </Link>

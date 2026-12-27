@@ -4,9 +4,9 @@ import Simpan from "@/app/Simpan";
 import { Kosong, Medan, Pilihan } from "@/app/ui";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { KATEGORI_PROJECT, STATUS_PROJECT } from "@/lib/project";
+import { KATEGORI_PROJECT, STATUS_PROJECT, type Langkah } from "@/lib/project";
 import { createClient } from "@/lib/supabase/server";
-import { arsipkanProject, simpanProject } from "./actions";
+import { arsipkanProject, centangLangkah, simpanProject } from "./actions";
 
 type Project = {
   id: number;
@@ -14,6 +14,7 @@ type Project = {
   category: string;
   status: string;
   progress: number;
+  langkah: Langkah[];
   description: string | null;
   hasil: string | null;
   mulai: string | null;
@@ -47,7 +48,16 @@ function FormProject({ skills, data }: { skills: Skill[]; data?: Project }) {
       </Medan>
       <Pilihan label="Status" name="status" opsi={STATUS_PROJECT} awal={data?.status ?? "Planned"} />
       <Pilihan label="Kategori" name="category" opsi={KATEGORI_PROJECT} awal={data?.category ?? "Personal"} />
-      <Medan label="Progress (%)">
+      <Medan label="Langkah (satu baris satu langkah)">
+        <textarea
+          name="langkah"
+          rows={4}
+          defaultValue={data?.langkah.map((l) => l.teks).join("\n") ?? ""}
+          placeholder={"Survei lokasi\nNabung uang sewa\nBayar DP"}
+          className={input}
+        />
+      </Medan>
+      <Medan label="Progress (%) — diabaikan kalau ada langkah">
         <input name="progress" type="number" inputMode="numeric" min="0" max="100" defaultValue={data?.progress ?? 0} className={input} />
       </Medan>
       <div className="grid grid-cols-2 gap-3">
@@ -85,7 +95,7 @@ async function Daftar() {
   const [projects, skills] = await Promise.all([
     supabase
       .from("projects")
-      .select("id, name, category, status, progress, description, hasil, mulai, target, selesai, skill_ids")
+      .select("id, name, category, status, progress, langkah, description, hasil, mulai, target, selesai, skill_ids")
       .is("archived_at", null)
       .order("id", { ascending: false }),
     supabase.from("skill_nodes").select("id, name").is("archived_at", null).order("name"),
@@ -109,6 +119,21 @@ async function Daftar() {
             {p.name} <span className="text-sm opacity-70">[{p.status}] {p.progress}%</span>
           </summary>
           <div className="mt-3 flex flex-col gap-2">
+            {p.langkah.length > 0 && (
+              <form action={centangLangkah} className="flex flex-col gap-2">
+                <input type="hidden" name="id" value={p.id} />
+                <p className="text-sm">
+                  {p.langkah.filter((l) => l.selesai).length} dari {p.langkah.length} langkah selesai
+                </p>
+                {p.langkah.map((l, i) => (
+                  <Simpan key={i} name="nomor" value={String(i)} className="w-full px-3 py-2 text-left">
+                    <span aria-hidden>{l.selesai ? "☑ " : "☐ "}</span>
+                    <span className={l.selesai ? "line-through opacity-60" : ""}>{l.teks}</span>
+                    <span className="sr-only">{l.selesai ? " (selesai)" : " (belum)"}</span>
+                  </Simpan>
+                ))}
+              </form>
+            )}
             <FormProject skills={skills.data!} data={p} />
             <form action={arsipkanProject}>
               <input type="hidden" name="id" value={p.id} />
