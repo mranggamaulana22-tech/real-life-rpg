@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import Layar from "@/app/Layar";
@@ -7,6 +6,7 @@ import type { Status } from "@/lib/status";
 import { createClient } from "@/lib/supabase/server";
 import ImporTeks from "./ImporTeks";
 import Peta, { type Skill } from "./Peta";
+import Tab from "./Tab";
 
 async function Isi() {
   await connection();
@@ -34,11 +34,11 @@ async function Isi() {
 export default function SkillsPage() {
   return (
     <Layar judul="Skill Tree" gambar="pohon" pendek>
+      <Tab aktif="/skills" />
       <Suspense fallback={<Muat teks="Menumbuhkan pohon" rangka />}>
         <Isi />
       </Suspense>
       <ImporTeks />
-      <Link href="/skills/daftar" className="text-center text-sm underline">Lihat sebagai daftar</Link>
     </Layar>
   );
 }
